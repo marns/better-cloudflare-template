@@ -1,0 +1,17 @@
+{
+  "name": "tootsuite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n edge,web -c blue,green \"pnpm --filter edge dev\" \"pnpm --filter web dev\"",
+    "build": "pnpm --filter edge build && pnpm --filter web build",
+    "lint": "pnpm -r lint",
+    "db:generate": "pnpm --filter edge db:generate",
+    "db:migrate:local": "pnpm --filter edge db:migrate:local",
+    "db:migrate:remote": "pnpm --filter edge db:migrate:remote",
+    "deploy": "pnpm --filter edge deploy"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
