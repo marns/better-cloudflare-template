@@ -15,7 +15,8 @@ const app = new Hono<{ Bindings: Bindings }>()
 
 app.use(renderer)
 
-app.use('/api/auth/*', (c, next) => {
+// CORS for all API routes
+app.use('/api/*', (c, next) => {
   const origins = c.env.TRUSTED_ORIGINS
     ? c.env.TRUSTED_ORIGINS.split(',').map((o) => o.trim())
     : []
@@ -26,7 +27,8 @@ app.use('/api/auth/*', (c, next) => {
   })(c, next)
 })
 
-app.on(['GET', 'POST'], '/api/auth/**', (c) => {
+// Better Auth routes
+app.on(['GET', 'POST'], '/api/auth/*', (c) => {
   const authEnv: AuthEnv = {
     GOOGLE_CLIENT_ID: c.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: c.env.GOOGLE_CLIENT_SECRET,
