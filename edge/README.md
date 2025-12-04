@@ -1,6 +1,6 @@
 # Edge (API Server)
 
-Cloudflare Workers backend with Hono, Better Auth, and Drizzle ORM.
+Cloudflare Worker backend with Hono, Better Auth, and Drizzle ORM.
 
 ## Setup
 
@@ -10,59 +10,74 @@ Cloudflare Workers backend with Hono, Better Auth, and Drizzle ORM.
 pnpm install
 ```
 
-### 2. Configure environment variables
+### 2. Set up the local database
 
-Copy the example env file and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
-#### Environment Variables
-
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `TRUSTED_ORIGINS` | Comma-separated list of allowed origins (e.g., `http://localhost:5173`) | Yes |
-| `APP_URL` | The URL where this API is hosted (e.g., `http://localhost:8787`) | Yes |
-| `GOOGLE_CLIENT_ID` | Google OAuth client ID | For Google login |
-| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | For Google login |
-
-### 3. Set up the database
-
-Generate and apply migrations:
+Generate and apply migrations to the local SQLite database:
 
 ```bash
 pnpm run db:generate
 pnpm run db:migrate:local
 ```
 
-### 4. Run the dev server
+### 3. Run the dev server
 
 ```bash
 pnpm run dev
 ```
 
+Default environment variables are configured in `wrangler.local.jsonc`.
+
+To set local secrets (e.g., for Google OAuth), create a `.env` file:
+
+```bash
+cp .env.example .env
+```
+
 ## Production Deployment
 
-### Set secrets
+### 1. Create the Wrangler config
 
 ```bash
-wrangler secret put TRUSTED_ORIGINS
-wrangler secret put APP_URL
-wrangler secret put GOOGLE_CLIENT_ID
-wrangler secret put GOOGLE_CLIENT_SECRET
+cp wrangler.remote.example.jsonc wrangler.remote.jsonc
 ```
 
-### Deploy
+And set your worker name.
+
+### 2. Create the D1 database
 
 ```bash
-pnpm run deploy
+wrangler d1 create <your-database-name>
 ```
 
-### Apply migrations to production
+Copy the `database_id` from the output into `wrangler.remote.jsonc`, and update the other values (`name`, `database_name`, `TRUSTED_ORIGINS`, `APP_URL`).
+
+### 3. Set secrets
+
+In production, Better Auth requires `BETTER_AUTH_SECRET` to be set.
+
+You can use `openssl rand -base64 32` to generate one. Then copy and set it:
+
+```bash
+wrangler secret put BETTER_AUTH_SECRET --config wrangler.remote.jsonc
+```
+
+For Sign in with Google (optional), set your client ID and secret securely:
+
+```bash
+wrangler secret put GOOGLE_CLIENT_ID --config wrangler.remote.jsonc
+wrangler secret put GOOGLE_CLIENT_SECRET --config wrangler.remote.jsonc
+```
+
+### 4. Apply migrations to production
 
 ```bash
 pnpm run db:migrate:remote
+```
+
+### 5. Deploy
+
+```bash
+pnpm run deploy
 ```
 
 ## Scripts

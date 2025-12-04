@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // TODO: Update these values for your project
+  "name": "my-worker",
+  "compatibility_date": "2025-08-03",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "main": "./src/index.ts",
+  "assets": {
+		"directory": "../web/dist",
+		"binding": "ASSETS"
+	},
+  
+  "vars": {
+    "TRUSTED_ORIGINS": "https://myworker.username.workers.dev",
+    "APP_URL": "https://myworker.username.workers.dev",
+  },
+
+  // Run: wrangler d1 create <name> to get your database_id
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "",
+      "database_id": "",
+      "migrations_dir": "./drizzle"
+    }
+  ]
+}

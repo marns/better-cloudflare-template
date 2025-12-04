@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "local-dev",
+  "compatibility_date": "2025-08-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "./src/index.ts",
+  "vars": {
+    "TRUSTED_ORIGINS": "http://localhost:5173",
+    "APP_URL": "http://localhost:8787"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "local-db",
+      "database_id": "local",
+      "migrations_dir": "./drizzle"
+    }
+  ]
+}

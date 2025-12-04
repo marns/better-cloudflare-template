@@ -1,10 +1,10 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { renderer } from './renderer'
 import { createAuth, type AuthEnv } from './lib/auth'
 
 type Bindings = {
   DB: D1Database
+  ASSETS: Fetcher
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string
   TRUSTED_ORIGINS?: string
@@ -12,8 +12,6 @@ type Bindings = {
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
-
-app.use(renderer)
 
 // CORS for all API routes
 app.use('/api/*', (c, next) => {
@@ -39,8 +37,12 @@ app.on(['GET', 'POST'], '/api/auth/*', (c) => {
   return auth.handler(c.req.raw)
 })
 
-app.get('/', (c) => {
-  return c.render(<h1>Hello!</h1>)
+// Serve static assets for all non-API routes (production only)
+app.get('*', (c) => {
+  if (c.env.ASSETS) {
+    return c.env.ASSETS.fetch(c.req.raw)
+  }
+  return c.text('Not found', 404)
 })
 
 export default app
